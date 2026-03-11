@@ -1,0 +1,103 @@
+{
+  "nav": {
+    "home": "Startseite",
+    "menu": "Speisekarte",
+    "cart": "Warenkorb",
+    "branches": "Filialen",
+    "track": "Bestellung verfolgen",
+    "login": "Anmelden",
+    "profile": "Mein Profil",
+    "admin": "Admin",
+    "logout": "Abmelden"
+  },
+  "home": {
+    "hero_title": "Genieße das Glück",
+    "hero_sub": "Handgemachte Burger aus 100% Premium-Rindfleisch",
+    "order_now": "Jetzt bestellen",
+    "featured": "Empfohlene Gerichte",
+    "offers": "Sonderangebote",
+    "branches_title": "Unsere Filialen",
+    "ratings_title": "Kundenmeinungen"
+  },
+  "menu": {
+    "title": "Unsere Speisekarte",
+    "search": "Gerichte suchen...",
+    "all": "Alle",
+    "add_to_cart": "In den Warenkorb",
+    "favorite": "Favorit",
+    "no_results": "Keine Gerichte gefunden"
+  },
+  "cart": {
+    "title": "Ihr Warenkorb",
+    "empty": "Ihr Warenkorb ist leer",
+    "total": "Gesamt",
+    "checkout": "Zur Kasse",
+    "remove": "Entfernen",
+    "continue": "Weiter einkaufen"
+  },
+  "checkout": {
+    "title": "Bestellung aufgeben",
+    "name": "Vollständiger Name",
+    "phone": "Telefonnummer",
+    "address": "Lieferadresse",
+    "notes": "Anmerkungen (optional)",
+    "payment": "Zahlungsmethode",
+    "cod": "Nachnahme",
+    "submit": "Bestellung aufgeben",
+    "success": "Bestellung erfolgreich aufgegeben!"
+  },
+  "tracking": {
+    "title": "Bestellung verfolgen",
+    "enter_id": "Bestellnummer eingeben",
+    "track": "Verfolgen",
+    "pending": "Ausstehend",
+    "preparing": "In Vorbereitung",
+    "on_way": "Unterwegs",
+    "delivered": "Geliefert"
+  },
+  "branches": {
+    "title": "Unsere Filialen",
+    "call": "Anrufen",
+    "map": "Auf Karte anzeigen"
+  },
+  "auth": {
+    "login": "Anmelden",
+    "register": "Registrieren",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "name": "Vollständiger Name",
+    "have_account": "Bereits ein Konto?",
+    "no_account": "Kein Konto?",
+    "logout": "Abmelden"
+  },
+  "profile": {
+    "title": "Mein Profil",
+    "orders": "Bestellverlauf",
+    "favorites": "Lieblingsgerichte",
+    "no_orders": "Noch keine Bestellungen",
+    "no_favorites": "Noch keine Favoriten"
+  },
+  "admin": {
+    "title": "Admin-Dashboard",
+    "add_meal": "Gericht hinzufügen",
+    "edit_meal": "Gericht bearbeiten",
+    "delete": "Löschen",
+    "orders": "Bestellungen",
+    "meals": "Gerichte",
+    "branches": "Filialen",
+    "offers": "Angebote",
+    "users": "Benutzer",
+    "analytics": "Analysen",
+    "update_status": "Status aktualisieren",
+    "new_order": "Neue Bestellung!"
+  },
+  "common": {
+    "loading": "Wird geladen...",
+    "error": "Etwas ist schiefgelaufen",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "confirm": "Bestätigen",
+    "close": "Schließen",
+    "currency": "€"
+  }
+}

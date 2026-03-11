@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile — C-KEBDA SANDWICH </title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+</head>
+<body>
+  <div id="navbar-placeholder"></div>
+  <div id="toast-container"></div>
+
+  <main class="page">
+    <div class="container section">
+
+      <!-- Profile header -->
+      <div style="display:flex;align-items:center;gap:20px;margin-bottom:40px;flex-wrap:wrap">
+        <div id="profile-avatar"
+             style="width:80px;height:80px;border-radius:50%;flex-shrink:0;
+                    background:linear-gradient(135deg,var(--brand),var(--gold));
+                    display:flex;align-items:center;justify-content:center;
+                    font-size:2.2rem;font-weight:900;color:white">?</div>
+        <div>
+          <h1 id="profile-name" style="font-size:2.2rem;font-family:var(--font-display);line-height:1">Loading…</h1>
+          <p id="profile-email" style="color:var(--text-muted);margin-top:4px"></p>
+        </div>
+        <button class="btn btn-outline" style="margin-left:auto" onclick="openModal('edit-modal')">✏️ Edit Profile</button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs" id="profile-tabs">
+        <button class="tab-btn active" onclick="switchTab('orders')">📦 Order History</button>
+        <button class="tab-btn"        onclick="switchTab('favorites')">❤️ Favourites</button>
+        <button class="tab-btn"        onclick="switchTab('settings')">⚙️ Settings</button>
+      </div>
+
+      <!-- TAB: Orders -->
+      <div id="tab-orders" style="margin-top:8px">
+        <div id="orders-list"><div class="loader"><div class="spinner"></div></div></div>
+      </div>
+
+      <!-- TAB: Favourites -->
+      <div id="tab-favorites" class="hidden" style="margin-top:8px">
+        <div class="grid-4" id="favorites-grid"></div>
+        <div id="no-favorites" class="empty-state hidden">
+          <div class="icon">❤️</div>
+          <h3>No favourites yet</h3>
+          <p>Browse the menu and tap the ♡ on any meal!</p>
+          <a href="/pages/menu.html" class="btn btn-primary">Browse Menu 🍔</a>
+        </div>
+      </div>
+
+      <!-- TAB: Settings -->
+      <div id="tab-settings" class="hidden" style="margin-top:8px">
+        <div style="background:var(--card);border-radius:var(--radius);border:1px solid var(--border);padding:28px;max-width:480px">
+          <h3 style="font-size:1.3rem;margin-bottom:20px">Account Settings</h3>
+          <div class="form-group">
+            <label class="form-label">Display Language</label>
+            <select class="form-control" id="lang-pref" onchange="i18n.load(this.value)">
+              <option value="en">🇬🇧 English</option>
+              <option value="ar">🇸🇦 Arabic</option>
+              <option value="fr">🇫🇷 French</option>
+              <option value="es">🇪🇸 Spanish</option>
+              <option value="de">🇩🇪 German</option>
+            </select>
+          </div>
+          <hr class="divider"/>
+          <button class="btn btn-danger btn-full" onclick="confirmLogout()">🚪 Logout</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Edit Profile Modal -->
+  <div class="modal-overlay" id="edit-modal">
+    <div class="modal" style="position:relative">
+      <button class="modal-close" onclick="closeModal('edit-modal')">✕</button>
+      <h3 class="modal-title">Edit Profile</h3>
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" id="ep-name" class="form-control" autocomplete="name"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input type="tel" id="ep-phone" class="form-control" autocomplete="tel"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Default Delivery Address</label>
+        <textarea id="ep-address" class="form-control" rows="3"></textarea>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="saveProfile()">Save Changes</button>
+    </div>
+  </div>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/components.js"></script>
+  <script>
+    renderNavbar('profile');
+    renderFooter();
+    i18n.init();
+    updateCartBadge();
+
+    auth.onAuthStateChanged(async (user) => {
+      if (!user) { window.location.href = '/pages/login.html?redirect=/pages/profile.html'; return; }
+      document.getElementById('profile-avatar').textContent = (user.displayName || user.email || '?')[0].toUpperCase();
+      document.getElementById('profile-name').textContent   = user.displayName || 'User';
+      document.getElementById('profile-email').textContent  = user.email || '';
+      try {
+        const snap = await db.collection('users').doc(user.uid).get();
+        if (snap.exists) {
+          const d = snap.data();
+          if (d.name) document.getElementById('profile-name').textContent = d.name;
+          document.getElementById('ep-name').value    = d.name    || '';
+          document.getElementById('ep-phone').value   = d.phone   || '';
+          document.getElementById('ep-address').value = d.address || '';
+        }
+      } catch(e) {}
+      document.getElementById('lang-pref').value = window.AppState.currentLang;
+      loadOrders(user.uid);
+    });
+
+    const TABS = ['orders','favorites','settings'];
+    function switchTab(name) {
+      TABS.forEach((t,i) => {
+        document.getElementById(`tab-${t}`)?.classList.toggle('hidden', t !== name);
+        document.querySelectorAll('#profile-tabs .tab-btn')[i]?.classList.toggle('active', t === name);
+      });
+      if (name === 'favorites') loadFavorites();
+    }
+
+    async function loadOrders(uid) {
+      const listEl = document.getElementById('orders-list');
+      listEl.innerHTML = '<div class="loader"><div class="spinner"></div></div>';
+      try {
+        const snap = await db.collection('orders').where('userId','==',uid).orderBy('createdAt','desc').limit(20).get();
+        if (snap.empty) {
+          listEl.innerHTML = `<div class="empty-state"><div class="icon">📦</div><h3>No orders yet</h3><p>Your history appears here after you place an order.</p><a href="/pages/menu.html" class="btn btn-primary">Order Now 🍔</a></div>`;
+          return;
+        }
+        listEl.innerHTML = '';
+        snap.forEach((doc) => {
+          const o = { id: doc.id, ...doc.data() };
+          const date = o.createdAt?.toDate?.()?.toLocaleString() || '—';
+          listEl.innerHTML += `
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:18px;margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+              <div>
+                <div style="font-weight:800">#${o.id.slice(0,8).toUpperCase()}</div>
+                <div style="color:var(--text-muted);font-size:0.8rem">${date}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px">
+                <span style="font-weight:800;color:var(--brand)">${formatPrice(o.totalPrice||0)}</span>
+                <span class="status-badge status-${o.status||'pending'}">${(o.status||'pending').replace('_',' ').toUpperCase()}</span>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
+              ${(o.items||[]).map(item=>`<span style="background:var(--dark3);padding:4px 10px;border-radius:50px;font-size:0.76rem">${item.name} ×${item.qty}</span>`).join('')}
+            </div>
+            <a href="/pages/track.html?id=${o.id}" class="btn btn-outline btn-sm">📍 Track Order</a>
+          </div>`;
+        });
+      } catch(e) {
+        listEl.innerHTML = `<p style="color:var(--text-muted);padding:20px 0">Could not load orders: ${e.message}</p>`;
+      }
+    }
+
+    async function loadFavorites() {
+      const grid = document.getElementById('favorites-grid');
+      const noEl = document.getElementById('no-favorites');
+      const user = window.AppState.currentUser;
+      if (!user) return;
+      grid.innerHTML = '<div class="loader" style="grid-column:1/-1"><div class="spinner"></div></div>';
+      noEl.classList.add('hidden');
+      try {
+        const userSnap = await db.collection('users').doc(user.uid).get();
+        const favIds   = userSnap.exists ? (userSnap.data().favorites||[]) : [];
+        if (favIds.length === 0) { grid.innerHTML=''; noEl.classList.remove('hidden'); return; }
+        const meals = [];
+        for (const id of favIds.slice(0,12)) {
+          try { const s = await db.collection('meals').doc(id).get(); if(s.exists) meals.push({id:s.id,...s.data()}); } catch(e){}
+        }
+        if (meals.length === 0) { grid.innerHTML=''; noEl.classList.remove('hidden'); return; }
+        grid.innerHTML = meals.map(m => {
+          const cp = JSON.stringify({id:m.id,name:m.name,price:m.price,image:m.image||null}).replace(/"/g,'&quot;');
+          return `<div class="meal-card">
+            <div class="meal-card-img">
+              ${m.image?`<img src="${m.image}" alt="${m.name}" loading="lazy" style="width:100%;height:200px;object-fit:cover"/>`:`<div style="height:200px;display:flex;align-items:center;justify-content:center;font-size:4rem;background:var(--dark3)">${getCatEmoji(m.category)}</div>`}
+              <button class="fav-btn active" onclick="removeFav('${m.id}',this)">♥</button>
+            </div>
+            <div class="meal-card-body">
+              <div class="meal-category">${m.category||''}</div>
+              <div class="meal-name">${m.name}</div>
+              <div class="meal-footer">
+                <div class="meal-price">${formatPrice(m.price)}</div>
+                <button class="btn btn-primary btn-sm" onclick='addToCart(JSON.parse(this.dataset.meal))' data-meal="${cp}">+ Add</button>
+              </div>
+            </div>
+          </div>`;
+        }).join('');
+      } catch(e) { grid.innerHTML='<p style="color:var(--text-muted)">Could not load favourites.</p>'; }
+    }
+
+    async function removeFav(mealId, btn) {
+      const user = window.AppState.currentUser;
+      if (!user) return;
+      const ref  = db.collection('users').doc(user.uid);
+      const snap = await ref.get();
+      const favs = snap.exists ? (snap.data().favorites||[]) : [];
+      await ref.update({ favorites: favs.filter(id=>id!==mealId) });
+      btn.closest('.meal-card').remove();
+      showToast('Removed from favourites','info');
+      if (!document.querySelectorAll('#favorites-grid .meal-card').length)
+        document.getElementById('no-favorites').classList.remove('hidden');
+    }
+
+    async function saveProfile() {
+      const user = window.AppState.currentUser;
+      if (!user) return;
+      const name    = document.getElementById('ep-name').value.trim();
+      const phone   = document.getElementById('ep-phone').value.trim();
+      const address = document.getElementById('ep-address').value.trim();
+      try {
+        await db.collection('users').doc(user.uid).set({name,phone,address},{merge:true});
+        if (name) await user.updateProfile({displayName:name});
+        document.getElementById('profile-name').textContent = name || user.email;
+        closeModal('edit-modal');
+        showToast('Profile updated!','success');
+      } catch(e) { showToast('Error: '+e.message,'error'); }
+    }
+
+    function confirmLogout() {
+      if (confirm('Are you sure you want to log out?')) {
+        auth.signOut().then(() => { window.location.href='/index.html'; });
+      }
+    }
+  </script>
+</body>
+</html>

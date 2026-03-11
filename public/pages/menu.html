@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menu — C-KEBDA SANDWICH </title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+</head>
+<body>
+
+  <div id="navbar-placeholder"></div>
+  <div id="toast-container"></div>
+
+  <main class="page">
+    <div class="container section">
+
+      <!-- Header -->
+      <h1 class="section-title" data-i18n="menu.title">OUR <span>MENU</span></h1>
+      <p class="section-sub">Every item is made fresh to order — pick your favourites.</p>
+
+      <!-- ---- SEARCH + PRICE FILTER ---- -->
+      <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:20px">
+
+        <div class="search-bar" style="flex:1;min-width:220px;max-width:400px">
+          <span class="search-icon">🔍</span>
+          <input type="text"
+                 id="search-input"
+                 data-i18n-ph="menu.search"
+                 placeholder="Search meals..."
+                 autocomplete="off" />
+        </div>
+
+        <div class="price-filter">
+          <span>Max price: <strong id="price-label">$100</strong></span>
+          <input type="range"
+                 id="price-range"
+                 min="1" max="100" value="100" step="1" />
+        </div>
+
+      </div>
+
+      <!-- ---- CATEGORY CHIPS ---- -->
+      <div class="filter-chips" id="category-chips">
+        <span class="chip active" data-cat="all" data-i18n="menu.all">All</span>
+        <!-- Dynamic chips injected here -->
+      </div>
+
+      <!-- ---- MEALS GRID ---- -->
+      <div class="grid-4" id="meals-grid" style="margin-top:32px">
+        <!-- Skeleton loaders x8 -->
+        <div class="meal-card"><div class="skeleton" style="height:200px"></div><div class="meal-card-body"><div class="skeleton" style="height:14px;width:55%;margin-bottom:10px"></div><div class="skeleton" style="height:22px;margin-bottom:10px"></div><div class="skeleton" style="height:38px;margin-bottom:14px"></div><div class="skeleton" style="height:40px;border-radius:50px"></div></div></div>
+        <div class="meal-card"><div class="skeleton" style="height:200px"></div><div class="meal-card-body"><div class="skeleton" style="height:14px;width:55%;margin-bottom:10px"></div><div class="skeleton" style="height:22px;margin-bottom:10px"></div><div class="skeleton" style="height:38px;margin-bottom:14px"></div><div class="skeleton" style="height:40px;border-radius:50px"></div></div></div>
+        <div class="meal-card"><div class="skeleton" style="height:200px"></div><div class="meal-card-body"><div class="skeleton" style="height:14px;width:55%;margin-bottom:10px"></div><div class="skeleton" style="height:22px;margin-bottom:10px"></div><div class="skeleton" style="height:38px;margin-bottom:14px"></div><div class="skeleton" style="height:40px;border-radius:50px"></div></div></div>
+        <div class="meal-card"><div class="skeleton" style="height:200px"></div><div class="meal-card-body"><div class="skeleton" style="height:14px;width:55%;margin-bottom:10px"></div><div class="skeleton" style="height:22px;margin-bottom:10px"></div><div class="skeleton" style="height:38px;margin-bottom:14px"></div><div class="skeleton" style="height:40px;border-radius:50px"></div></div></div>
+        <div class="meal-card"><div class="skeleton" style="height:200px"></div><div class="meal-card-body"><div class="skeleton" style="height:14px;width:55%;margin-bottom:10px"></div><div class="skeleton" style="height:22px;margin-bottom:10px"></div><div class="skeleton" style="height:38px;margin-bottom:14px"></div><div class="skeleton" style="height:40px;border-radius:50px"></div></div></div>
+        <div class="meal-card"><div class="skeleton" style="height:200px"></div><div class="meal-card-body"><div class="skeleton" style="height:14px;width:55%;margin-bottom:10px"></div><div class="skeleton" style="height:22px;margin-bottom:10px"></div><div class="skeleton" style="height:38px;margin-bottom:14px"></div><div class="skeleton" style="height:40px;border-radius:50px"></div></div></div>
+        <div class="meal-card"><div class="skeleton" style="height:200px"></div><div class="meal-card-body"><div class="skeleton" style="height:14px;width:55%;margin-bottom:10px"></div><div class="skeleton" style="height:22px;margin-bottom:10px"></div><div class="skeleton" style="height:38px;margin-bottom:14px"></div><div class="skeleton" style="height:40px;border-radius:50px"></div></div></div>
+        <div class="meal-card"><div class="skeleton" style="height:200px"></div><div class="meal-card-body"><div class="skeleton" style="height:14px;width:55%;margin-bottom:10px"></div><div class="skeleton" style="height:22px;margin-bottom:10px"></div><div class="skeleton" style="height:38px;margin-bottom:14px"></div><div class="skeleton" style="height:40px;border-radius:50px"></div></div></div>
+      </div>
+
+      <!-- No results -->
+      <div id="no-results" class="empty-state hidden">
+        <div class="icon">🔍</div>
+        <h3 data-i18n="menu.no_results">No meals found</h3>
+        <p>Try a different search or category.</p>
+        <button class="btn btn-outline" onclick="resetFilters()">Reset Filters</button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ============================================================
+       RATING MODAL
+  ============================================================ -->
+  <div class="modal-overlay" id="rating-modal">
+    <div class="modal" style="position:relative;text-align:center">
+      <button class="modal-close" onclick="closeModal('rating-modal')">✕</button>
+      <h3 class="modal-title" style="text-align:center">Rate This Meal ⭐</h3>
+      <p id="rating-meal-name"
+         style="color:var(--text-muted);font-size:1rem;margin-bottom:24px"></p>
+
+      <!-- Star picker -->
+      <div id="star-picker"
+           style="display:flex;gap:10px;justify-content:center;margin-bottom:28px">
+        <span class="star-pick" data-val="1" style="font-size:2.4rem;cursor:pointer;color:var(--dark3);transition:color 0.15s ease">★</span>
+        <span class="star-pick" data-val="2" style="font-size:2.4rem;cursor:pointer;color:var(--dark3);transition:color 0.15s ease">★</span>
+        <span class="star-pick" data-val="3" style="font-size:2.4rem;cursor:pointer;color:var(--dark3);transition:color 0.15s ease">★</span>
+        <span class="star-pick" data-val="4" style="font-size:2.4rem;cursor:pointer;color:var(--dark3);transition:color 0.15s ease">★</span>
+        <span class="star-pick" data-val="5" style="font-size:2.4rem;cursor:pointer;color:var(--dark3);transition:color 0.15s ease">★</span>
+      </div>
+
+      <button class="btn btn-primary btn-full" id="submit-rating-btn"
+              onclick="saveRating()">
+        Submit Rating
+      </button>
+    </div>
+  </div>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/components.js"></script>
+  <script>
+    renderNavbar('menu');
+    renderFooter();
+    i18n.init();
+    updateCartBadge();
+
+    // ---- State ----
+    let allMeals       = [];
+    let userFavorites  = [];
+    let activeCategory = 'all';
+    let maxPrice       = 100;
+    let ratingMealId   = null;
+    let selectedStars  = 0;
+
+    // ---- Load user's favourites when auth resolves ----
+    auth.onAuthStateChanged(async (user) => {
+      if (!user) return;
+      try {
+        const snap = await db.collection('users').doc(user.uid).get();
+        userFavorites = snap.exists ? (snap.data().favorites || []) : [];
+        renderMeals();           // re-render to show fav state
+      } catch (e) { /* ignore */ }
+    });
+
+    // ============================================================
+    // LOAD ALL MEALS FROM FIRESTORE
+    // ============================================================
+    async function loadMeals () {
+      try {
+        const snap = await db.collection('meals').orderBy('name').get();
+        allMeals = snap.empty
+          ? getDemoMeals()
+          : snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      } catch (e) {
+        console.warn('Meals load error:', e);
+        allMeals = getDemoMeals();
+      }
+      buildCategoryChips();
+      renderMeals();
+    }
+
+    function getDemoMeals () {
+      return [
+        { id: 'd1',  name: 'Double Smash Burger',    category: 'Burgers', price: 12.99, description: 'Two smashed patties, special sauce, pickles & American cheese.',              rating: 4.9, ratingCount: 840, featured: true  },
+        { id: 'd2',  name: 'BBQ Bacon Stack',         category: 'Burgers', price: 14.99, description: 'Crispy bacon, caramelized onions, BBQ sauce & aged cheddar.',                rating: 4.8, ratingCount: 612, featured: true  },
+        { id: 'd3',  name: 'Classic Cheeseburger',    category: 'Burgers', price:  9.99, description: 'Single patty, American cheese, lettuce, tomato & house sauce.',              rating: 4.7, ratingCount: 920, featured: false },
+        { id: 'd4',  name: 'Mushroom Swiss Burger',   category: 'Burgers', price: 13.49, description: 'Sautéed mushrooms, Swiss cheese & garlic aioli on a pretzel bun.',           rating: 4.6, ratingCount: 340, featured: false },
+        { id: 'd5',  name: 'Spicy Jalapeño Burger',   category: 'Burgers', price: 13.99, description: 'Fresh jalapeños, pepper jack cheese & chipotle mayo.',                       rating: 4.7, ratingCount: 280, featured: false },
+        { id: 'd6',  name: 'Crispy Chicken Sandwich', category: 'Chicken', price: 11.99, description: 'Juicy fried chicken breast, coleslaw, pickles & honey mustard.',             rating: 4.7, ratingCount: 520, featured: true  },
+        { id: 'd7',  name: 'Spicy Nashville Chicken', category: 'Chicken', price: 13.99, description: 'Hot-fried chicken, pickled jalapeños & comeback sauce.',                     rating: 4.8, ratingCount: 410, featured: false },
+        { id: 'd8',  name: 'Grilled Chicken Wrap',    category: 'Chicken', price: 10.99, description: 'Grilled chicken, romaine, tomato, cheddar & Caesar in a flour tortilla.',    rating: 4.5, ratingCount: 190, featured: false },
+        { id: 'd9',  name: 'Loaded Fries',            category: 'Sides',   price:  7.99, description: 'Golden fries, cheese sauce, bacon bits & jalapeños.',                       rating: 4.6, ratingCount: 380, featured: true  },
+        { id: 'd10', name: 'Onion Rings',              category: 'Sides',   price:  5.99, description: 'Thick-cut onion rings in golden beer batter with smoky ranch.',             rating: 4.5, ratingCount: 290, featured: false },
+        { id: 'd11', name: 'Mozzarella Sticks',        category: 'Sides',   price:  6.49, description: 'Six crispy mozzarella sticks with marinara dipping sauce.',                 rating: 4.4, ratingCount: 220, featured: false },
+        { id: 'd12', name: 'Chocolate Milkshake',      category: 'Drinks',  price:  6.99, description: 'Thick and creamy milkshake with premium Belgian chocolate ice cream.',      rating: 4.8, ratingCount: 560, featured: false },
+        { id: 'd13', name: 'Strawberry Milkshake',     category: 'Drinks',  price:  6.99, description: 'Real strawberry milkshake with fresh fruit chunks.',                        rating: 4.7, ratingCount: 410, featured: false },
+        { id: 'd14', name: 'Vanilla Milkshake',        category: 'Drinks',  price:  6.49, description: 'Classic vanilla bean milkshake with whipped cream & a cherry.',             rating: 4.6, ratingCount: 310, featured: false },
+        { id: 'd15', name: 'Veggie Burger',            category: 'Veggie',  price: 11.49, description: 'Black bean patty, avocado, roasted peppers & chipotle mayo.',               rating: 4.5, ratingCount: 180, featured: false },
+        { id: 'd16', name: 'Family Combo',             category: 'Combos',  price: 39.99, description: '4 burgers + 4 fries + 4 drinks. Save 30%!',                                rating: 4.9, ratingCount: 720, featured: true  },
+      ];
+    }
+
+    // ============================================================
+    // BUILD CATEGORY CHIPS
+    // ============================================================
+    function buildCategoryChips () {
+      const cats      = ['All', ...new Set(allMeals.map((m) => m.category).filter(Boolean))];
+      const container = document.getElementById('category-chips');
+      container.innerHTML = cats.map((c) => {
+        const val = c === 'All' ? 'all' : c;
+        return `<span class="chip ${val === activeCategory ? 'active' : ''}"
+                      data-cat="${val}">${c}</span>`;
+      }).join('');
+
+      container.querySelectorAll('.chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          container.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+          chip.classList.add('active');
+          activeCategory = chip.dataset.cat;
+          renderMeals();
+        });
+      });
+    }
+
+    // ============================================================
+    // RENDER MEALS (applies all active filters)
+    // ============================================================
+    function renderMeals () {
+      const query = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
+      const grid  = document.getElementById('meals-grid');
+      const noEl  = document.getElementById('no-results');
+
+      let filtered = allMeals;
+
+      if (activeCategory !== 'all') {
+        filtered = filtered.filter((m) => m.category === activeCategory);
+      }
+      if (query) {
+        filtered = filtered.filter((m) =>
+          m.name.toLowerCase().includes(query) ||
+          (m.description || '').toLowerCase().includes(query)
+        );
+      }
+      filtered = filtered.filter((m) => parseFloat(m.price) <= maxPrice);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        noEl.classList.remove('hidden');
+        return;
+      }
+
+      noEl.classList.add('hidden');
+
+      grid.innerHTML = filtered.map((m) => {
+        const isFav = userFavorites.includes(m.id);
+        const cartPayload = JSON.stringify({
+          id: m.id, name: m.name, price: m.price, image: m.image || null
+        }).replace(/"/g, '&quot;');
+
+        const imgEl = m.image
+          ? `<img data-src="${m.image}"
+                  src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
+                  alt="${m.name}" loading="lazy"
+                  style="width:100%;height:200px;object-fit:cover;opacity:0;transition:opacity 0.4s"/>`
+          : `<div style="height:200px;display:flex;align-items:center;justify-content:center;
+                          font-size:4rem;background:var(--dark3)">${getCatEmoji(m.category)}</div>`;
+
+        return `
+        <div class="meal-card">
+          <div class="meal-card-img">
+            ${imgEl}
+            <span class="meal-badge">${m.category || ''}</span>
+            <button class="fav-btn ${isFav ? 'active' : ''}"
+                    onclick="handleFav('${m.id}', this)"
+                    aria-label="Toggle favourite">
+              ${isFav ? '♥' : '♡'}
+            </button>
+          </div>
+          <div class="meal-card-body">
+            <div class="meal-category">${m.category || ''}</div>
+            <div class="meal-name">${m.name}</div>
+            <div class="meal-desc">${m.description || ''}</div>
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:12px">
+              ${renderStars(m.rating || 0)}
+              <span class="rating-count">(${m.ratingCount || 0})</span>
+              <button onclick="openRatingModal('${m.id}','${m.name.replace(/'/g,"\\\'")}')"
+                      style="background:none;border:none;color:var(--brand);font-size:0.72rem;
+                             font-weight:800;cursor:pointer;margin-left:4px;padding:0">
+                Rate
+              </button>
+            </div>
+            <div class="meal-footer">
+              <div class="meal-price">${formatPrice(m.price)}</div>
+              <button class="btn btn-primary btn-sm"
+                      onclick='addToCart(JSON.parse(this.dataset.meal))'
+                      data-meal="${cartPayload}"
+                      data-i18n="menu.add_to_cart">
+                + Add
+              </button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+
+      // Re-run lazy loading for newly injected images
+      initLazyImages();
+    }
+
+    // ============================================================
+    // FILTER EVENTS
+    // ============================================================
+    document.getElementById('search-input').addEventListener('input', renderMeals);
+
+    document.getElementById('price-range').addEventListener('input', function () {
+      maxPrice = parseFloat(this.value);
+      document.getElementById('price-label').textContent = formatPrice(maxPrice);
+      renderMeals();
+    });
+
+    function resetFilters () {
+      document.getElementById('search-input').value = '';
+      document.getElementById('price-range').value  = 100;
+      document.getElementById('price-label').textContent = formatPrice(100);
+      maxPrice       = 100;
+      activeCategory = 'all';
+      document.querySelectorAll('#category-chips .chip').forEach((c) => {
+        c.classList.toggle('active', c.dataset.cat === 'all');
+      });
+      renderMeals();
+    }
+
+    // ============================================================
+    // FAVOURITE HANDLER
+    // ============================================================
+    async function handleFav (mealId, btn) {
+      if (!window.AppState.currentUser) {
+        window.location.href = '/pages/login.html';
+        return;
+      }
+      const wasFav = userFavorites.includes(mealId);
+      await toggleFavorite(mealId, {}, btn);
+      if (wasFav) {
+        userFavorites = userFavorites.filter((id) => id !== mealId);
+      } else {
+        userFavorites.push(mealId);
+      }
+    }
+
+    // ============================================================
+    // RATING MODAL
+    // ============================================================
+    function openRatingModal (mealId, mealName) {
+      ratingMealId  = mealId;
+      selectedStars = 0;
+      document.getElementById('rating-meal-name').textContent = mealName;
+      // Reset star colours
+      document.querySelectorAll('.star-pick').forEach((s) => {
+        s.style.color = 'var(--dark3)';
+      });
+      openModal('rating-modal');
+    }
+
+    // Star click handler
+    document.getElementById('star-picker').addEventListener('click', (e) => {
+      const star = e.target.closest('.star-pick');
+      if (!star) return;
+      selectedStars = parseInt(star.dataset.val, 10);
+      document.querySelectorAll('.star-pick').forEach((s) => {
+        s.style.color = parseInt(s.dataset.val, 10) <= selectedStars
+          ? 'var(--gold)'
+          : 'var(--dark3)';
+      });
+    });
+
+    // Hover highlight
+    document.getElementById('star-picker').addEventListener('mouseover', (e) => {
+      const star = e.target.closest('.star-pick');
+      if (!star) return;
+      const hov = parseInt(star.dataset.val, 10);
+      document.querySelectorAll('.star-pick').forEach((s) => {
+        s.style.color = parseInt(s.dataset.val, 10) <= hov
+          ? 'var(--gold)'
+          : (parseInt(s.dataset.val, 10) <= selectedStars ? 'var(--gold)' : 'var(--dark3)');
+      });
+    });
+
+    document.getElementById('star-picker').addEventListener('mouseleave', () => {
+      document.querySelectorAll('.star-pick').forEach((s) => {
+        s.style.color = parseInt(s.dataset.val, 10) <= selectedStars
+          ? 'var(--gold)'
+          : 'var(--dark3)';
+      });
+    });
+
+    async function saveRating () {
+      if (!selectedStars) {
+        showToast('Please select a star rating', 'error');
+        return;
+      }
+      if (!window.AppState.currentUser) {
+        showToast('Please login to rate meals', 'error');
+        closeModal('rating-modal');
+        window.location.href = '/pages/login.html';
+        return;
+      }
+      const btn = document.getElementById('submit-rating-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      await submitRating(ratingMealId, selectedStars, window.AppState.currentUser.uid);
+      closeModal('rating-modal');
+      btn.disabled = false;
+      btn.textContent = 'Submit Rating';
+      // Reload meals to show updated rating
+      await loadMeals();
+    }
+
+    // ---- Init ----
+    loadMeals();
+  </script>
+
+</body>
+</html>

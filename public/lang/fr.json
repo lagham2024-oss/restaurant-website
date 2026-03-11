@@ -1,0 +1,103 @@
+{
+  "nav": {
+    "home": "Accueil",
+    "menu": "Menu",
+    "cart": "Panier",
+    "branches": "Succursales",
+    "track": "Suivre commande",
+    "login": "Connexion",
+    "profile": "Mon Profil",
+    "admin": "Admin",
+    "logout": "Déconnexion"
+  },
+  "home": {
+    "hero_title": "Savourez le Bonheur",
+    "hero_sub": "Burgers artisanaux à 100% de bœuf premium",
+    "order_now": "Commander",
+    "featured": "Repas Vedettes",
+    "offers": "Offres Spéciales",
+    "branches_title": "Nos Succursales",
+    "ratings_title": "Avis Clients"
+  },
+  "menu": {
+    "title": "Notre Menu",
+    "search": "Rechercher...",
+    "all": "Tout",
+    "add_to_cart": "Ajouter au panier",
+    "favorite": "Favoris",
+    "no_results": "Aucun repas trouvé"
+  },
+  "cart": {
+    "title": "Votre Panier",
+    "empty": "Votre panier est vide",
+    "total": "Total",
+    "checkout": "Passer à la caisse",
+    "remove": "Supprimer",
+    "continue": "Continuer"
+  },
+  "checkout": {
+    "title": "Commande",
+    "name": "Nom complet",
+    "phone": "Téléphone",
+    "address": "Adresse de livraison",
+    "notes": "Notes (optionnel)",
+    "payment": "Paiement",
+    "cod": "Paiement à la livraison",
+    "submit": "Passer la commande",
+    "success": "Commande passée avec succès!"
+  },
+  "tracking": {
+    "title": "Suivre ma commande",
+    "enter_id": "Entrez l'ID de commande",
+    "track": "Suivre",
+    "pending": "En attente",
+    "preparing": "En préparation",
+    "on_way": "En route",
+    "delivered": "Livré"
+  },
+  "branches": {
+    "title": "Nos Succursales",
+    "call": "Appeler",
+    "map": "Voir sur la carte"
+  },
+  "auth": {
+    "login": "Connexion",
+    "register": "S'inscrire",
+    "email": "Email",
+    "password": "Mot de passe",
+    "name": "Nom complet",
+    "have_account": "Déjà un compte?",
+    "no_account": "Pas de compte?",
+    "logout": "Déconnexion"
+  },
+  "profile": {
+    "title": "Mon Profil",
+    "orders": "Historique",
+    "favorites": "Favoris",
+    "no_orders": "Pas de commandes",
+    "no_favorites": "Pas de favoris"
+  },
+  "admin": {
+    "title": "Tableau de bord",
+    "add_meal": "Ajouter repas",
+    "edit_meal": "Modifier repas",
+    "delete": "Supprimer",
+    "orders": "Commandes",
+    "meals": "Repas",
+    "branches": "Succursales",
+    "offers": "Offres",
+    "users": "Utilisateurs",
+    "analytics": "Analyses",
+    "update_status": "Mettre à jour",
+    "new_order": "Nouvelle commande!"
+  },
+  "common": {
+    "loading": "Chargement...",
+    "error": "Une erreur est survenue",
+    "save": "Sauvegarder",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "close": "Fermer",
+    "currency": "€"
+  }
+}

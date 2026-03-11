@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Track Order — C-KEBDA SANDWICH </title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+</head>
+<body>
+
+  <div id="navbar-placeholder"></div>
+  <div id="toast-container"></div>
+
+  <main class="page">
+    <div class="container section" style="max-width:720px">
+
+      <h1 class="section-title" data-i18n="tracking.title">TRACK <span>ORDER</span></h1>
+      <p class="section-sub">
+        Enter your order ID for real-time status updates.
+      </p>
+
+      <!-- ---- Search bar ---- -->
+      <div style="display:flex;gap:12px;margin-bottom:44px;flex-wrap:wrap">
+        <input type="text"
+               id="order-id-input"
+               class="form-control"
+               placeholder="Order ID  e.g. ABC12345"
+               style="flex:1;min-width:200px"
+               autocomplete="off" />
+        <button class="btn btn-primary" onclick="startTracking()" data-i18n="tracking.track">
+          🔍 Track
+        </button>
+      </div>
+
+      <!-- ---- Tracking result (hidden until a valid ID is found) ---- -->
+      <div id="tracking-result" class="hidden">
+
+        <!-- Status card -->
+        <div style="background:var(--card);border-radius:var(--radius);
+                    border:1px solid var(--border);padding:32px;margin-bottom:24px">
+
+          <div style="display:flex;justify-content:space-between;align-items:center;
+                      flex-wrap:wrap;gap:10px;margin-bottom:6px">
+            <h3 style="font-size:1.25rem">Order Status</h3>
+            <span class="status-badge" id="status-badge">PENDING</span>
+          </div>
+
+          <p style="color:var(--text-muted);font-size:0.82rem;margin-bottom:30px">
+            Last updated: <span id="last-updated">—</span>
+          </p>
+
+          <!-- Progress steps -->
+          <div class="tracking-steps">
+
+            <div class="tracking-step" id="step-pending">
+              <div class="step-icon" title="Order received">📋</div>
+              <div class="step-label" data-i18n="tracking.pending">Pending</div>
+            </div>
+
+            <div class="tracking-step" id="step-preparing">
+              <div class="step-icon" title="Kitchen is working">👨‍🍳</div>
+              <div class="step-label" data-i18n="tracking.preparing">Preparing</div>
+            </div>
+
+            <div class="tracking-step" id="step-on_way">
+              <div class="step-icon" title="Out for delivery">🛵</div>
+              <div class="step-label" data-i18n="tracking.on_way">On the Way</div>
+            </div>
+
+            <div class="tracking-step" id="step-delivered">
+              <div class="step-icon" title="Delivered!">✅</div>
+              <div class="step-label" data-i18n="tracking.delivered">Delivered</div>
+            </div>
+
+          </div><!-- /tracking-steps -->
+        </div><!-- /status card -->
+
+        <!-- Order details card -->
+        <div style="background:var(--card);border-radius:var(--radius);
+                    border:1px solid var(--border);padding:28px">
+          <h3 style="font-size:1.25rem;margin-bottom:20px">🛒 Order Details</h3>
+          <div id="order-details-content"></div>
+        </div>
+
+      </div><!-- /tracking-result -->
+
+      <!-- ---- Not found ---- -->
+      <div id="not-found" class="empty-state hidden">
+        <div class="icon">❌</div>
+        <h3>Order not found</h3>
+        <p>Please check your order ID and try again.</p>
+      </div>
+
+      <!-- ---- Recent orders for logged-in users ---- -->
+      <div id="recent-section" class="hidden" style="margin-top:56px">
+        <h2 style="font-size:1.8rem;margin-bottom:20px">Your Recent Orders</h2>
+        <div id="recent-list"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/components.js"></script>
+  <script>
+    renderNavbar('track');
+    renderFooter();
+    i18n.init();
+    updateCartBadge();
+
+    // ---- State ----
+    let unsubscribeTracker = null;
+    const STATUS_ORDER = ['pending', 'preparing', 'on_way', 'delivered'];
+
+    // ---- Check URL params for pre-filled ID ----
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const id     = params.get('id');
+      if (id) {
+        document.getElementById('order-id-input').value = id;
+        // Small delay to allow Firebase to init
+        setTimeout(startTracking, 600);
+      }
+    })();
+
+    // ============================================================
+    // START TRACKING — Firestore onSnapshot listener
+    // ============================================================
+    function startTracking () {
+      const rawId = document.getElementById('order-id-input').value.trim();
+      if (!rawId) { showToast('Please enter an order ID', 'error'); return; }
+
+      // Clean up previous listener
+      if (unsubscribeTracker) {
+        unsubscribeTracker();
+        unsubscribeTracker = null;
+      }
+
+      // Hide old results
+      document.getElementById('tracking-result').classList.add('hidden');
+      document.getElementById('not-found').classList.add('hidden');
+
+      // Listen to this document in real time
+      const docRef = db.collection('orders').doc(rawId);
+      unsubscribeTracker = docRef.onSnapshot(
+        (snap) => {
+          if (!snap.exists) {
+            document.getElementById('not-found').classList.remove('hidden');
+            document.getElementById('tracking-result').classList.add('hidden');
+            return;
+          }
+          renderTrackingResult({ id: snap.id, ...snap.data() });
+        },
+        (err) => {
+          console.error('Tracking error:', err);
+          document.getElementById('not-found').classList.remove('hidden');
+        }
+      );
+    }
+
+    // Enter key on input
+    document.getElementById('order-id-input')
+      .addEventListener('keydown', (e) => { if (e.key === 'Enter') startTracking(); });
+
+    // ============================================================
+    // RENDER TRACKING RESULT
+    // ============================================================
+    function renderTrackingResult (order) {
+      document.getElementById('tracking-result').classList.remove('hidden');
+      document.getElementById('not-found').classList.add('hidden');
+
+      const status    = order.status || 'pending';
+      const statusIdx = STATUS_ORDER.indexOf(status);
+
+      // Update step classes
+      STATUS_ORDER.forEach((s, i) => {
+        const step = document.getElementById(`step-${s}`);
+        if (!step) return;
+        step.classList.remove('done', 'active');
+        if (i < statusIdx)      step.classList.add('done');
+        else if (i === statusIdx) step.classList.add('active');
+      });
+
+      // Status badge
+      const badge = document.getElementById('status-badge');
+      badge.className   = `status-badge status-${status}`;
+      badge.textContent = status.replace('_', ' ').toUpperCase();
+
+      // Timestamp
+      const updatedDate = order.updatedAt?.toDate?.() || order.createdAt?.toDate?.() || new Date();
+      document.getElementById('last-updated').textContent = updatedDate.toLocaleString();
+
+      // Order details
+      const items = order.items || [];
+      const total = order.totalPrice || 0;
+      document.getElementById('order-details-content').innerHTML = `
+
+        <!-- Customer summary row -->
+        <div style="display:flex;flex-wrap:wrap;gap:20px;margin-bottom:18px">
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;
+                        letter-spacing:0.5px;margin-bottom:3px">Customer</div>
+            <div style="font-weight:800">${order.customerName || '—'}</div>
+          </div>
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;
+                        letter-spacing:0.5px;margin-bottom:3px">Phone</div>
+            <div style="font-weight:800">${order.phone || '—'}</div>
+          </div>
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;
+                        letter-spacing:0.5px;margin-bottom:3px">Payment</div>
+            <div style="font-weight:800">Cash on Delivery</div>
+          </div>
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;
+                        letter-spacing:0.5px;margin-bottom:3px">Order ID</div>
+            <div style="font-weight:800;color:var(--brand)">#${order.id.slice(0,8).toUpperCase()}</div>
+          </div>
+        </div>
+
+        <!-- Address -->
+        <div style="background:var(--dark3);border-radius:var(--radius-sm);padding:12px;
+                    font-size:0.86rem;margin-bottom:18px">
+          📍 ${order.address || '—'}
+        </div>
+
+        <!-- Items list -->
+        <div style="border-top:1px solid var(--border);padding-top:14px">
+          ${items.map((item) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;
+                      padding:8px 0;border-bottom:1px solid var(--border)">
+            <span style="font-size:0.9rem">
+              ${item.name}
+              <span style="color:var(--text-muted)"> × ${item.qty}</span>
+            </span>
+            <span style="font-weight:700;color:var(--brand)">
+              ${formatPrice(item.price * item.qty)}
+            </span>
+          </div>`).join('')}
+
+          <!-- Total row -->
+          <div style="display:flex;justify-content:space-between;align-items:center;
+                      padding:14px 0;font-weight:800;font-size:1.05rem">
+            <span>Total</span>
+            <span style="font-family:var(--font-display);font-size:1.6rem;color:var(--brand)">
+              ${formatPrice(total)}
+            </span>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        ${order.notes
+          ? `<div style="background:var(--dark3);border-radius:var(--radius-sm);
+                         padding:12px;font-size:0.85rem;margin-top:4px">
+               📝 ${order.notes}
+             </div>`
+          : ''}
+      `;
+    }
+
+    // ============================================================
+    // RECENT ORDERS (logged-in users only)
+    // ============================================================
+    auth.onAuthStateChanged(async (user) => {
+      if (!user) return;
+
+      const section = document.getElementById('recent-section');
+      const list    = document.getElementById('recent-list');
+      section.classList.remove('hidden');
+
+      try {
+        const snap = await db.collection('orders')
+          .where('userId', '==', user.uid)
+          .orderBy('createdAt', 'desc')
+          .limit(8)
+          .get();
+
+        if (snap.empty) {
+          list.innerHTML = '<p style="color:var(--text-muted)">No recent orders yet.</p>';
+          return;
+        }
+
+        list.innerHTML = '';
+        snap.forEach((doc) => {
+          const o    = { id: doc.id, ...doc.data() };
+          const date = o.createdAt?.toDate?.()?.toLocaleDateString() || '—';
+
+          list.innerHTML += `
+          <div onclick="loadRecentOrder('${o.id}')"
+               style="background:var(--card);border:1px solid var(--border);
+                      border-radius:var(--radius-sm);padding:16px;margin-bottom:12px;
+                      display:flex;justify-content:space-between;align-items:center;
+                      flex-wrap:wrap;gap:12px;cursor:pointer;transition:var(--transition)"
+               onmouseover="this.style.borderColor='rgba(230,57,70,0.35)'"
+               onmouseout="this.style.borderColor='var(--border)'">
+            <div>
+              <div style="font-weight:800">#${o.id.slice(0,8).toUpperCase()}</div>
+              <div style="color:var(--text-muted);font-size:0.8rem">
+                ${date} · ${o.items?.length || 0} item(s)
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <span style="font-weight:800;color:var(--brand)">${formatPrice(o.totalPrice || 0)}</span>
+              <span class="status-badge status-${o.status || 'pending'}">
+                ${(o.status || 'pending').replace('_', ' ').toUpperCase()}
+              </span>
+            </div>
+          </div>`;
+        });
+
+      } catch (e) {
+        list.innerHTML = '<p style="color:var(--text-muted)">Could not load recent orders.</p>';
+        console.error(e);
+      }
+    });
+
+    function loadRecentOrder (id) {
+      document.getElementById('order-id-input').value = id;
+      startTracking();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+
+</body>
+</html>

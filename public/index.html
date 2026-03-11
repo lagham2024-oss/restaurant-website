@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title> C-KEBDA SANDWICH — Bite Into Bliss</title>
+  <meta name="description" content="Handcrafted burgers made with 100% premium beef. Order online for fast delivery." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+
+  <!-- Firebase SDKs (compat version — free CDN) -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+</head>
+<body>
+
+  <!-- Navbar injected here -->
+  <div id="navbar-placeholder"></div>
+
+  <!-- Toast container -->
+  <div id="toast-container"></div>
+
+  <main class="page">
+
+    <!-- ========================================================
+         HERO SECTION
+    ======================================================== -->
+    <section class="hero">
+      <div class="hero-bg"></div>
+
+      <div class="container" style="position:relative;z-index:1">
+        <div class="hero-content">
+
+          <div class="hero-tag">🔥 Fresh &amp; Hot Daily</div>
+
+          <h1 class="hero-title" data-i18n="home.hero_title">
+            BITE INTO
+            <span class="accent">BLISS</span>
+          </h1>
+
+          <p class="hero-sub" data-i18n="home.hero_sub">
+            Handcrafted burgers made with 100% premium beef
+          </p>
+
+          <div class="hero-actions">
+            <a href="/pages/menu.html" class="btn btn-primary">
+              🍔 <span data-i18n="home.order_now">Order Now</span>
+            </a>
+            <a href="/pages/branches.html" class="btn btn-outline">
+              📍 Find a Branch
+            </a>
+          </div>
+
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <div class="num">50K+</div>
+              <div class="label">Happy Customers</div>
+            </div>
+            <div class="hero-stat">
+              <div class="num">30+</div>
+              <div class="label">Menu Items</div>
+            </div>
+            <div class="hero-stat">
+              <div class="num">4.9★</div>
+              <div class="label">Avg. Rating</div>
+            </div>
+          </div>
+
+        </div><!-- /hero-content -->
+      </div>
+
+      <!-- Decorative burger illustration -->
+      <div class="hero-image" aria-hidden="true">
+        <svg viewBox="0 0 500 420" xmlns="http://www.w3.org/2000/svg">
+          <!-- Shadow -->
+          <ellipse cx="250" cy="400" rx="170" ry="18" fill="rgba(230,57,70,0.18)"/>
+          <!-- Bottom bun -->
+          <ellipse cx="250" cy="330" rx="148" ry="32" fill="#C1121F"/>
+          <ellipse cx="250" cy="318" rx="146" ry="30" fill="#E8A87C"/>
+          <ellipse cx="250" cy="310" rx="140" ry="22" fill="#F4C98A"/>
+          <!-- Patty -->
+          <ellipse cx="250" cy="285" rx="148" ry="30" fill="#6B2C1A"/>
+          <ellipse cx="250" cy="276" rx="146" ry="28" fill="#8B3A20"/>
+          <ellipse cx="250" cy="270" rx="140" ry="22" fill="#9E4424"/>
+          <!-- Cheese slices -->
+          <rect x="102" y="238" width="296" height="24" rx="5" fill="#FFB703"/>
+          <polygon points="102,238 84,255 102,262" fill="#FFB703"/>
+          <polygon points="398,238 416,255 398,262" fill="#FFB703"/>
+          <!-- Lettuce -->
+          <ellipse cx="250" cy="230" rx="150" ry="20" fill="#2DC653"/>
+          <path d="M100 225 Q125 205 158 225 Q183 208 218 225 Q244 208 278 225 Q303 208 340 225 Q366 208 400 225"
+                fill="none" stroke="#1da844" stroke-width="9" stroke-linecap="round"/>
+          <!-- Tomato -->
+          <ellipse cx="250" cy="218" rx="138" ry="14" fill="#E63946" opacity="0.85"/>
+          <!-- Onion rings -->
+          <ellipse cx="250" cy="208" rx="130" ry="11" fill="rgba(255,245,220,0.7)"/>
+          <!-- Top bun body -->
+          <ellipse cx="250" cy="165" rx="148" ry="80" fill="#C1121F"/>
+          <ellipse cx="250" cy="158" rx="144" ry="76" fill="#E63946"/>
+          <ellipse cx="250" cy="138" rx="138" ry="60" fill="#FF6B6B"/>
+          <!-- Bun highlight -->
+          <ellipse cx="230" cy="118" rx="50" ry="18" fill="rgba(255,255,255,0.12)" transform="rotate(-15 230 118)"/>
+          <!-- Sesame seeds -->
+          <ellipse cx="205" cy="118" rx="9"  ry="5"  fill="white" opacity="0.55" transform="rotate(-20 205 118)"/>
+          <ellipse cx="250" cy="108" rx="9"  ry="5"  fill="white" opacity="0.55"/>
+          <ellipse cx="295" cy="115" rx="9"  ry="5"  fill="white" opacity="0.55" transform="rotate(15 295 115)"/>
+          <ellipse cx="178" cy="133" rx="7"  ry="4"  fill="white" opacity="0.5"  transform="rotate(-10 178 133)"/>
+          <ellipse cx="320" cy="130" rx="7"  ry="4"  fill="white" opacity="0.5"  transform="rotate(10 320 130)"/>
+          <ellipse cx="265" cy="130" rx="7"  ry="4"  fill="white" opacity="0.5"  transform="rotate(5 265 130)"/>
+        </svg>
+      </div>
+    </section>
+
+
+    <!-- ========================================================
+         FEATURED MEALS
+    ======================================================== -->
+    <section class="section">
+      <div class="container">
+
+        <h2 class="section-title" data-i18n="home.featured">
+          FEATURED <span>MEALS</span>
+        </h2>
+        <p class="section-sub">Our most loved, most ordered, most irresistible creations.</p>
+
+        <div class="grid-4" id="featured-grid">
+          <!-- Skeleton placeholders while loading -->
+          <div class="meal-card"><div class="skeleton" style="height:200px"></div><div class="meal-card-body"><div class="skeleton" style="height:14px;width:50%;margin-bottom:10px"></div><div class="skeleton" style="height:22px;margin-bottom:10px"></div><div class="skeleton" style="height:40px;margin-bottom:14px"></div><div class="skeleton" style="height:40px;border-radius:50px"></div></div></div>
+          <div class="meal-card"><div class="skeleton" style="height:200px"></div><div class="meal-card-body"><div class="skeleton" style="height:14px;width:50%;margin-bottom:10px"></div><div class="skeleton" style="height:22px;margin-bottom:10px"></div><div class="skeleton" style="height:40px;margin-bottom:14px"></div><div class="skeleton" style="height:40px;border-radius:50px"></div></div></div>
+          <div class="meal-card"><div class="skeleton" style="height:200px"></div><div class="meal-card-body"><div class="skeleton" style="height:14px;width:50%;margin-bottom:10px"></div><div class="skeleton" style="height:22px;margin-bottom:10px"></div><div class="skeleton" style="height:40px;margin-bottom:14px"></div><div class="skeleton" style="height:40px;border-radius:50px"></div></div></div>
+          <div class="meal-card"><div class="skeleton" style="height:200px"></div><div class="meal-card-body"><div class="skeleton" style="height:14px;width:50%;margin-bottom:10px"></div><div class="skeleton" style="height:22px;margin-bottom:10px"></div><div class="skeleton" style="height:40px;margin-bottom:14px"></div><div class="skeleton" style="height:40px;border-radius:50px"></div></div></div>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ========================================================
+         SPECIAL OFFERS
+    ======================================================== -->
+    <section class="section" style="padding-top:0">
+      <div class="container">
+
+        <h2 class="section-title" data-i18n="home.offers">
+          SPECIAL <span>OFFERS</span>
+        </h2>
+        <p class="section-sub">Limited-time deals you really don't want to miss.</p>
+
+        <div class="grid-2" id="offers-grid">
+          <div class="offer-card skeleton" style="min-height:240px"></div>
+          <div class="offer-card skeleton" style="min-height:240px"></div>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ========================================================
+         BRANCH PREVIEW
+    ======================================================== -->
+    <section class="section" style="background:var(--dark2)">
+      <div class="container">
+
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;
+                    margin-bottom:48px;flex-wrap:wrap;gap:16px">
+          <div>
+            <h2 class="section-title" data-i18n="home.branches_title">
+              OUR <span>BRANCHES</span>
+            </h2>
+            <p class="section-sub" style="margin-bottom:0">
+              Always nearby — always fresh, always ready.
+            </p>
+          </div>
+          <a href="/pages/branches.html" class="btn btn-outline">View All →</a>
+        </div>
+
+        <div class="grid-3" id="branches-preview">
+          <div class="branch-card skeleton" style="height:200px"></div>
+          <div class="branch-card skeleton" style="height:200px"></div>
+          <div class="branch-card skeleton" style="height:200px"></div>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ========================================================
+         CUSTOMER REVIEWS
+    ======================================================== -->
+    <section class="section">
+      <div class="container">
+
+        <h2 class="section-title" data-i18n="home.ratings_title">
+          WHAT CUSTOMERS <span>SAY</span>
+        </h2>
+        <p class="section-sub">Real reviews from real burger lovers.</p>
+
+        <div class="grid-3">
+
+          <div class="review-card">
+            <div class="review-header">
+              <div class="review-avatar">S</div>
+              <div>
+                <div class="review-name">Sarah M.</div>
+                <div class="stars">
+                  <span class="filled">★</span><span class="filled">★</span>
+                  <span class="filled">★</span><span class="filled">★</span>
+                  <span class="filled">★</span>
+                </div>
+              </div>
+              <div class="review-date" style="margin-left:auto">2 days ago</div>
+            </div>
+            <p class="review-text">
+              Best burger I've ever had! The patty is incredibly juicy, the bun is perfectly
+              toasted and the special sauce is absolutely incredible. 10/10 — will be back every week!
+            </p>
+          </div>
+
+          <div class="review-card">
+            <div class="review-header">
+              <div class="review-avatar">A</div>
+              <div>
+                <div class="review-name">Ahmed K.</div>
+                <div class="stars">
+                  <span class="filled">★</span><span class="filled">★</span>
+                  <span class="filled">★</span><span class="filled">★</span>
+                  <span class="filled">★</span>
+                </div>
+              </div>
+              <div class="review-date" style="margin-left:auto">1 week ago</div>
+            </div>
+            <p class="review-text">
+              Ordered delivery and it arrived piping hot. The packaging keeps everything perfectly
+              fresh and the fries were still crispy. Fast delivery, great quality. Highly recommended!
+            </p>
+          </div>
+
+          <div class="review-card">
+            <div class="review-header">
+              <div class="review-avatar">J</div>
+              <div>
+                <div class="review-name">Jessica L.</div>
+                <div class="stars">
+                  <span class="filled">★</span><span class="filled">★</span>
+                  <span class="filled">★</span><span class="filled">★</span>
+                  <span class="filled">★</span>
+                </div>
+              </div>
+              <div class="review-date" style="margin-left:auto">3 days ago</div>
+            </div>
+            <p class="review-text">
+              The Double Smash Burger is absolutely to die for. You can taste the quality in every
+              single bite — the freshness of the ingredients shines through. Nothing beats it!
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer injected here -->
+  <div id="footer-placeholder"></div>
+
+  <!-- Scripts -->
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/components.js"></script>
+  <script>
+    // ---- Bootstrap ----
+    renderNavbar('home');
+    renderFooter();
+    i18n.init();
+    updateCartBadge();
+
+    // ============================================================
+    // LOAD FEATURED MEALS
+    // ============================================================
+    async function loadFeatured () {
+      try {
+        const snap = await db.collection('meals')
+          .where('featured', '==', true)
+          .limit(4)
+          .get();
+
+        const grid = document.getElementById('featured-grid');
+
+        if (snap.empty) {
+          renderFallbackFeatured(grid);
+          return;
+        }
+
+        grid.innerHTML = '';
+        snap.forEach((doc) => {
+          const m = { id: doc.id, ...doc.data() };
+          grid.innerHTML += buildMealCard(m);
+        });
+
+        initLazyImages();
+
+      } catch (e) {
+        console.warn('Featured meals error:', e);
+        renderFallbackFeatured(document.getElementById('featured-grid'));
+      }
+    }
+
+    function renderFallbackFeatured (grid) {
+      const demos = [
+        { id: 'd1', name: 'Double Smash Burger',    category: 'Burgers', price: 12.99, description: 'Two smashed patties, special sauce, pickles & American cheese.',        rating: 4.9, ratingCount: 840 },
+        { id: 'd2', name: 'BBQ Bacon Stack',         category: 'Burgers', price: 14.99, description: 'Crispy bacon, caramelized onions, BBQ sauce & aged cheddar.',            rating: 4.8, ratingCount: 612 },
+        { id: 'd3', name: 'Crispy Chicken Sandwich', category: 'Chicken', price: 11.99, description: 'Juicy fried chicken breast, coleslaw, pickles & honey mustard.',         rating: 4.7, ratingCount: 520 },
+        { id: 'd4', name: 'Loaded Fries',            category: 'Sides',   price:  7.99, description: 'Golden fries, cheese sauce, bacon bits & jalapeños.',                   rating: 4.6, ratingCount: 380 },
+      ];
+      grid.innerHTML = demos.map((m) => buildMealCard(m)).join('');
+    }
+
+    // ============================================================
+    // LOAD SPECIAL OFFERS
+    // ============================================================
+    async function loadOffers () {
+      try {
+        const snap = await db.collection('offers').limit(4).get();
+        const grid = document.getElementById('offers-grid');
+
+        if (snap.empty) {
+          renderFallbackOffers(grid);
+          return;
+        }
+
+        grid.innerHTML = '';
+        snap.forEach((doc) => {
+          const o = doc.data();
+          grid.innerHTML += `
+          <div class="offer-card">
+            ${o.image
+              ? `<img src="${o.image}" alt="${o.title}" loading="lazy"/>`
+              : `<div style="position:absolute;inset:0;background:linear-gradient(135deg,var(--brand-dark),var(--dark2))"></div>`}
+            <div class="offer-overlay">
+              <span class="offer-tag">🔥 Limited Offer</span>
+              <h3 class="offer-title">${o.title}</h3>
+              <p class="offer-sub">${o.description || ''}</p>
+              <a href="/pages/menu.html" class="btn btn-gold btn-sm" style="margin-top:16px;align-self:flex-start">
+                Order Now
+              </a>
+            </div>
+          </div>`;
+        });
+
+      } catch (e) {
+        console.warn('Offers error:', e);
+        renderFallbackOffers(document.getElementById('offers-grid'));
+      }
+    }
+
+    function renderFallbackOffers (grid) {
+      grid.innerHTML = `
+      <div class="offer-card">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,#C1121F 0%,#0D0D0D 100%)"></div>
+        <div class="offer-overlay">
+          <span class="offer-tag">🔥 Every Tuesday</span>
+          <h3 class="offer-title">BUY 2<br>GET 1 FREE</h3>
+          <p class="offer-sub">On all classic burgers — no coupon needed, just order 3!</p>
+          <a href="/pages/menu.html" class="btn btn-gold btn-sm" style="margin-top:16px;align-self:flex-start">Order Now</a>
+        </div>
+      </div>
+      <div class="offer-card">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,#1a1a2e 0%,#E63946 100%)"></div>
+        <div class="offer-overlay">
+          <span class="offer-tag">👨‍👩‍👧‍👦 Family Deal</span>
+          <h3 class="offer-title">FAMILY<br>COMBO</h3>
+          <p class="offer-sub">4 burgers + 4 fries + 4 drinks — save over 30%!</p>
+          <a href="/pages/menu.html" class="btn btn-gold btn-sm" style="margin-top:16px;align-self:flex-start">Order Now</a>
+        </div>
+      </div>`;
+    }
+
+    // ============================================================
+    // LOAD BRANCH PREVIEW
+    // ============================================================
+    async function loadBranchesPreview () {
+      try {
+        const snap = await db.collection('branches').limit(3).get();
+        const grid = document.getElementById('branches-preview');
+
+        if (snap.empty) {
+          renderFallbackBranches(grid);
+          return;
+        }
+
+        grid.innerHTML = '';
+        snap.forEach((doc) => {
+          const b = { id: doc.id, ...doc.data() };
+          grid.innerHTML += renderBranchCard(b);
+        });
+
+      } catch (e) {
+        console.warn('Branches error:', e);
+        renderFallbackBranches(document.getElementById('branches-preview'));
+      }
+    }
+
+    function renderBranchCard (b) {
+      return `
+      <div class="branch-card">
+        <div class="branch-info">
+          <div class="branch-name">📍 ${b.name}</div>
+          <div class="branch-addr">🏠 ${b.address}</div>
+          <div class="branch-phone">📞 ${b.phone}</div>
+          ${b.hours ? `<div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:12px">⏰ ${b.hours}</div>` : ''}
+          <div class="branch-actions">
+            <a href="tel:${b.phone}" class="btn btn-outline btn-sm">Call</a>
+            <a href="${b.mapLink || '#'}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Map</a>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderFallbackBranches (grid) {
+      const list = [
+        { name: 'Downtown Branch',   address: '123 Main Street, City Center',         phone: '+1 (555) 000-1111', hours: 'Mon–Sun: 10AM – 11PM', mapLink: '#' },
+        { name: 'West Side Branch',  address: '456 West Avenue, Westside Mall',        phone: '+1 (555) 000-2222', hours: 'Mon–Sun: 10AM – 12AM', mapLink: '#' },
+        { name: 'Uptown Branch',     address: '789 North Blvd, Uptown Square',         phone: '+1 (555) 000-3333', hours: 'Mon–Sun: 9AM – 11PM',  mapLink: '#' },
+      ];
+      grid.innerHTML = list.map(renderBranchCard).join('');
+    }
+
+    // ---- Run everything ----
+    loadFeatured();
+    loadOffers();
+    loadBranchesPreview();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cart — C-KEBDA SANDWICH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+</head>
+<body>
+
+  <div id="navbar-placeholder"></div>
+  <div id="toast-container"></div>
+
+  <main class="page">
+    <div class="container section">
+
+      <h1 class="section-title" data-i18n="cart.title">YOUR <span>CART</span></h1>
+
+      <!-- ---- Cart layout (hidden when empty) ---- -->
+      <div id="cart-layout"
+           style="display:grid;grid-template-columns:1fr 340px;gap:32px;align-items:start">
+
+        <!-- Left: cart item list -->
+        <div id="cart-items-list"></div>
+
+        <!-- Right: order summary -->
+        <div class="order-summary">
+          <h3 style="font-size:1.4rem;margin-bottom:20px">Order Summary</h3>
+
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="subtotal-val">$0.00</span>
+          </div>
+          <div class="summary-row">
+            <span>Delivery Fee</span>
+            <span style="color:var(--success);font-weight:700">FREE</span>
+          </div>
+          <div class="summary-row" style="font-size:1.05rem">
+            <span style="font-weight:800" data-i18n="cart.total">Total</span>
+            <span class="summary-total" id="total-val">$0.00</span>
+          </div>
+
+          <a href="/pages/checkout.html"
+             class="btn btn-primary btn-full"
+             style="margin-top:22px"
+             data-i18n="cart.checkout">
+            Proceed to Checkout →
+          </a>
+          <a href="/pages/menu.html"
+             class="btn btn-outline btn-full"
+             style="margin-top:10px"
+             data-i18n="cart.continue">
+            ← Continue Shopping
+          </a>
+        </div>
+      </div>
+
+      <!-- ---- Empty state ---- -->
+      <div id="cart-empty" class="empty-state hidden">
+        <div class="icon">🛒</div>
+        <h3 data-i18n="cart.empty">Your cart is empty</h3>
+        <p>Looks like you haven't added anything yet.</p>
+        <a href="/pages/menu.html" class="btn btn-primary">Browse Menu 🍔</a>
+      </div>
+
+    </div>
+  </main>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/components.js"></script>
+  <script>
+    renderNavbar('cart');
+    renderFooter();
+    i18n.init();
+
+    // ============================================================
+    // RENDER CART
+    // ============================================================
+    function renderCart () {
+      const cart   = window.AppState.cart;
+      const listEl = document.getElementById('cart-items-list');
+      const emptyEl= document.getElementById('cart-empty');
+      const layout = document.getElementById('cart-layout');
+
+      if (cart.length === 0) {
+        layout.style.display = 'none';
+        emptyEl.classList.remove('hidden');
+        updateCartBadge();
+        return;
+      }
+
+      layout.style.display = 'grid';
+      emptyEl.classList.add('hidden');
+
+      listEl.innerHTML = cart.map((item, idx) => `
+      <div class="cart-item" id="cart-row-${idx}">
+
+        <!-- Thumbnail -->
+        <div style="width:72px;height:72px;border-radius:var(--radius-sm);
+                    overflow:hidden;background:var(--dark3);flex-shrink:0;
+                    display:flex;align-items:center;justify-content:center">
+          ${item.image
+            ? `<img src="${item.image}" alt="${item.name}"
+                    style="width:72px;height:72px;object-fit:cover" loading="lazy"/>`
+            : `<span style="font-size:2rem">🍔</span>`}
+        </div>
+
+        <!-- Info -->
+        <div class="cart-item-info">
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-price">${formatPrice(item.price)} each</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px">
+            Subtotal: <strong style="color:var(--brand)">${formatPrice(item.price * item.qty)}</strong>
+          </div>
+        </div>
+
+        <!-- Qty controls -->
+        <div class="qty-control">
+          <button class="qty-btn" onclick="changeQty(${idx}, -1)" aria-label="Decrease quantity">−</button>
+          <span class="qty-val" aria-live="polite">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${idx}, +1)" aria-label="Increase quantity">+</button>
+        </div>
+
+        <!-- Remove -->
+        <button class="remove-btn"
+                onclick="removeItem(${idx})"
+                aria-label="Remove ${item.name}"
+                title="Remove item">
+          🗑️
+        </button>
+
+      </div>`).join('');
+
+      updateTotals();
+      updateCartBadge();
+    }
+
+    // ============================================================
+    // TOTALS
+    // ============================================================
+    function updateTotals () {
+      const cart     = window.AppState.cart;
+      const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      document.getElementById('subtotal-val').textContent = formatPrice(subtotal);
+      document.getElementById('total-val').textContent    = formatPrice(subtotal);
+    }
+
+    // ============================================================
+    // QUANTITY CHANGE
+    // ============================================================
+    function changeQty (idx, delta) {
+      const cart = window.AppState.cart;
+      cart[idx].qty = Math.max(1, cart[idx].qty + delta);
+      window.saveCart();
+      renderCart();
+    }
+
+    // ============================================================
+    // REMOVE ITEM
+    // ============================================================
+    function removeItem (idx) {
+      const cart    = window.AppState.cart;
+      const removed = cart.splice(idx, 1)[0];
+      window.saveCart();
+      showToast(`${removed.name} removed from cart`, 'info');
+      renderCart();
+    }
+
+    // ---- Init ----
+    renderCart();
+  </script>
+
+</body>
+</html>

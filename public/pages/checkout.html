@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout — C-KEBDA SANDWICH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+</head>
+<body>
+
+  <div id="navbar-placeholder"></div>
+  <div id="toast-container"></div>
+
+  <main class="page">
+    <div class="container section" style="max-width:980px">
+
+      <h1 class="section-title" data-i18n="checkout.title">CHECK<span>OUT</span></h1>
+
+      <!-- ---- Main checkout layout ---- -->
+      <div id="checkout-layout"
+           style="display:grid;grid-template-columns:1fr 340px;gap:32px;align-items:start">
+
+        <!-- ================================================
+             LEFT COLUMN — Customer info + Payment
+        ================================================ -->
+        <div>
+
+          <!-- Delivery info -->
+          <div style="background:var(--card);border-radius:var(--radius);
+                      border:1px solid var(--border);padding:28px;margin-bottom:20px">
+            <h3 style="font-size:1.3rem;margin-bottom:22px">📋 Delivery Information</h3>
+
+            <div class="form-group">
+              <label class="form-label" data-i18n="checkout.name">Full Name</label>
+              <input type="text" id="f-name" class="form-control"
+                     placeholder="John Doe" autocomplete="name" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" data-i18n="checkout.phone">Phone Number</label>
+              <input type="tel" id="f-phone" class="form-control"
+                     placeholder="+1 (555) 000-0000" autocomplete="tel" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" data-i18n="checkout.address">Delivery Address</label>
+              <textarea id="f-address" class="form-control" rows="3"
+                        placeholder="Street address, City, State, ZIP..."
+                        autocomplete="street-address" required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" data-i18n="checkout.notes">Order Notes (optional)</label>
+              <textarea id="f-notes" class="form-control" rows="2"
+                        placeholder="Extra sauce, no onions, ring doorbell twice…"></textarea>
+            </div>
+          </div>
+
+          <!-- Payment method -->
+          <div style="background:var(--card);border-radius:var(--radius);
+                      border:1px solid var(--border);padding:28px">
+            <h3 style="font-size:1.3rem;margin-bottom:20px">
+              💳 <span data-i18n="checkout.payment">Payment Method</span>
+            </h3>
+
+            <div class="payment-option selected">
+              <div class="icon">💵</div>
+              <div>
+                <div class="label" data-i18n="checkout.cod">Cash on Delivery</div>
+                <div class="sub">Pay when your order arrives at your door</div>
+              </div>
+              <div style="margin-left:auto;color:var(--success);font-weight:800;font-size:1.1rem">✓</div>
+            </div>
+          </div>
+
+        </div><!-- /left column -->
+
+
+        <!-- ================================================
+             RIGHT COLUMN — Order summary + Place order
+        ================================================ -->
+        <div>
+
+          <div class="order-summary" style="margin-bottom:16px">
+            <h3 style="font-size:1.3rem;margin-bottom:18px">🛒 Your Order</h3>
+
+            <!-- Item list populated by JS -->
+            <div id="checkout-items"></div>
+
+            <hr class="divider" />
+
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span id="co-subtotal">$0.00</span>
+            </div>
+            <div class="summary-row">
+              <span>Delivery</span>
+              <span style="color:var(--success);font-weight:700">FREE</span>
+            </div>
+            <div class="summary-row" style="font-size:1.05rem">
+              <span style="font-weight:800" data-i18n="cart.total">Total</span>
+              <span class="summary-total" id="co-total">$0.00</span>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-full"
+                  id="place-order-btn"
+                  onclick="placeOrder()"
+                  data-i18n="checkout.submit">
+            🍔 Place Order
+          </button>
+
+          <p style="text-align:center;color:var(--text-muted);font-size:0.78rem;margin-top:10px;line-height:1.5">
+            By placing your order you agree to our<br/>
+            <a href="#" style="color:var(--brand)">Terms of Service</a> and
+            <a href="#" style="color:var(--brand)">Privacy Policy</a>.
+          </p>
+
+        </div><!-- /right column -->
+
+      </div><!-- /checkout-layout -->
+
+      <!-- ---- Empty cart notice ---- -->
+      <div id="empty-notice" class="empty-state hidden">
+        <div class="icon">🛒</div>
+        <h3>Your cart is empty!</h3>
+        <p>Add some delicious items before checking out.</p>
+        <a href="/pages/menu.html" class="btn btn-primary">Browse Menu 🍔</a>
+      </div>
+
+    </div>
+  </main>
+
+
+  <!-- ============================================================
+       ORDER SUCCESS MODAL
+  ============================================================ -->
+  <div class="modal-overlay" id="success-modal">
+    <div class="modal" style="text-align:center;position:relative">
+
+      <div style="font-size:5rem;margin-bottom:12px;animation:fadeUp 0.5s ease">🎉</div>
+
+      <h2 class="modal-title" style="text-align:center" data-i18n="checkout.success">
+        Order Placed!
+      </h2>
+
+      <p style="color:var(--text-muted);margin-bottom:8px">
+        Your order has been received and confirmed.
+      </p>
+
+      <p style="font-size:1rem;margin-bottom:24px">
+        Order ID:&nbsp;
+        <strong id="order-id-display"
+                style="color:var(--brand);font-size:1.2rem;letter-spacing:1px"></strong>
+      </p>
+
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <a id="track-link"
+           href="/pages/track.html"
+           class="btn btn-primary btn-full">
+          📍 Track My Order
+        </a>
+        <a href="/pages/menu.html" class="btn btn-outline btn-full">
+          Order More 🍔
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/components.js"></script>
+  <script>
+    renderNavbar('checkout');
+    renderFooter();
+    i18n.init();
+    updateCartBadge();
+
+    // ============================================================
+    // INIT PAGE
+    // ============================================================
+    function initCheckout () {
+      const cart   = window.AppState.cart;
+      const layout = document.getElementById('checkout-layout');
+      const empty  = document.getElementById('empty-notice');
+
+      if (cart.length === 0) {
+        layout.style.display = 'none';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      // Render item rows
+      const itemsEl = document.getElementById('checkout-items');
+      itemsEl.innerHTML = cart.map((item) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;
+                  padding:9px 0;border-bottom:1px solid var(--border)">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:36px;height:36px;border-radius:8px;background:var(--dark3);
+                      display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+                      flex-shrink:0">
+            ${item.image
+              ? `<img src="${item.image}" alt="${item.name}"
+                      style="width:36px;height:36px;object-fit:cover;border-radius:8px"/>`
+              : '🍔'}
+          </div>
+          <span style="font-size:0.88rem">
+            ${item.name}&nbsp;<span style="color:var(--text-muted)">×${item.qty}</span>
+          </span>
+        </div>
+        <span style="font-weight:700;color:var(--brand);font-size:0.9rem">
+          ${formatPrice(item.price * item.qty)}
+        </span>
+      </div>`).join('');
+
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById('co-subtotal').textContent = formatPrice(total);
+      document.getElementById('co-total').textContent    = formatPrice(total);
+    }
+
+    // Pre-fill saved info when user is logged in
+    auth.onAuthStateChanged(async (user) => {
+      if (!user) return;
+      try {
+        const snap = await db.collection('users').doc(user.uid).get();
+        if (snap.exists) {
+          const d = snap.data();
+          if (d.name)    document.getElementById('f-name').value    = d.name;
+          if (d.phone)   document.getElementById('f-phone').value   = d.phone;
+          if (d.address) document.getElementById('f-address').value = d.address;
+        }
+      } catch (e) { /* ignore */ }
+    });
+
+    // ============================================================
+    // PLACE ORDER
+    // ============================================================
+    async function placeOrder () {
+      const name    = document.getElementById('f-name').value.trim();
+      const phone   = document.getElementById('f-phone').value.trim();
+      const address = document.getElementById('f-address').value.trim();
+      const notes   = document.getElementById('f-notes').value.trim();
+
+      if (!name)    { showToast('Please enter your full name', 'error');         return; }
+      if (!phone)   { showToast('Please enter your phone number', 'error');      return; }
+      if (!address) { showToast('Please enter your delivery address', 'error');  return; }
+
+      const btn  = document.getElementById('place-order-btn');
+      btn.disabled    = true;
+      btn.textContent = '⏳ Placing order…';
+
+      const cart  = window.AppState.cart;
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const user  = window.AppState.currentUser;
+
+      try {
+        const orderData = {
+          userId:        user ? user.uid : 'guest',
+          userEmail:     user ? (user.email || 'guest') : 'guest',
+          customerName:  name,
+          phone,
+          address,
+          notes,
+          items:         cart,
+          totalPrice:    parseFloat(total.toFixed(2)),
+          paymentMethod: 'cash_on_delivery',
+          status:        'pending',
+          createdAt:     firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt:     firebase.firestore.FieldValue.serverTimestamp(),
+        };
+
+        const docRef = await db.collection('orders').add(orderData);
+
+        // Persist delivery info for future orders
+        if (user) {
+          await db.collection('users').doc(user.uid).set(
+            { name, phone, address },
+            { merge: true }
+          );
+        }
+
+        // Clear the cart
+        window.AppState.cart = [];
+        window.saveCart();
+
+        // Show success modal
+        document.getElementById('order-id-display').textContent =
+          docRef.id.slice(0, 8).toUpperCase();
+        document.getElementById('track-link').href =
+          `/pages/track.html?id=${docRef.id}`;
+        openModal('success-modal');
+
+      } catch (e) {
+        console.error('Order error:', e);
+        showToast('Failed to place order. Please try again.', 'error');
+        btn.disabled    = false;
+        btn.textContent = '🍔 Place Order';
+      }
+    }
+
+    // ---- Init ----
+    initCheckout();
+  </script>
+
+</body>
+</html>

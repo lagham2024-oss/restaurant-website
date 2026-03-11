@@ -1,0 +1,84 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ============================================================
+    // HELPER FUNCTIONS
+    // ============================================================
+
+    function isAdmin() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuth() && request.auth.uid == uid;
+    }
+
+    // ============================================================
+    // MEALS
+    //   - Public read (anyone can browse the menu)
+    //   - Only admin can create / delete meals
+    //   - Authenticated users can update ratings fields only
+    // ============================================================
+    match /meals/{mealId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() ||
+        (isAuth() &&
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['ratings', 'rating', 'ratingCount']));
+    }
+
+    // ============================================================
+    // ORDERS
+    //   - Anyone (including guests) can create an order
+    //   - Authenticated owners can read their own orders
+    //   - Guest orders (userId == 'guest') are readable without auth
+    //   - Only admin can update status or delete orders
+    // ============================================================
+    match /orders/{orderId} {
+      allow create: if true;
+      allow read:
+        if isAdmin() ||
+        (isAuth() && resource.data.userId == request.auth.uid) ||
+        resource.data.userId == 'guest';
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ============================================================
+    // USERS
+    //   - A user can read and write their own document
+    //   - Admin can read all users and update roles
+    // ============================================================
+    match /users/{userId} {
+      allow read:   if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ============================================================
+    // BRANCHES  —  Public read, Admin write only
+    // ============================================================
+    match /branches/{branchId} {
+      allow read:  if true;
+      allow write: if isAdmin();
+    }
+
+    // ============================================================
+    // OFFERS  —  Public read, Admin write only
+    // ============================================================
+    match /offers/{offerId} {
+      allow read:  if true;
+      allow write: if isAdmin();
+    }
+  }
+}

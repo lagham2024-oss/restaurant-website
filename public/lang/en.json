@@ -1,0 +1,103 @@
+{
+  "nav": {
+    "home": "Home",
+    "menu": "Menu",
+    "cart": "Cart",
+    "branches": "Branches",
+    "track": "Track Order",
+    "login": "Login",
+    "profile": "My Profile",
+    "admin": "Admin",
+    "logout": "Logout"
+  },
+  "home": {
+    "hero_title": "Bite Into Bliss",
+    "hero_sub": "Handcrafted burgers made with 100% premium beef",
+    "order_now": "Order Now",
+    "featured": "Featured Meals",
+    "offers": "Special Offers",
+    "branches_title": "Our Branches",
+    "ratings_title": "What Customers Say"
+  },
+  "menu": {
+    "title": "Our Menu",
+    "search": "Search meals...",
+    "all": "All",
+    "add_to_cart": "Add to Cart",
+    "favorite": "Favorite",
+    "no_results": "No meals found"
+  },
+  "cart": {
+    "title": "Your Cart",
+    "empty": "Your cart is empty",
+    "total": "Total",
+    "checkout": "Proceed to Checkout",
+    "remove": "Remove",
+    "continue": "Continue Shopping"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "name": "Full Name",
+    "phone": "Phone Number",
+    "address": "Delivery Address",
+    "notes": "Order Notes (optional)",
+    "payment": "Payment Method",
+    "cod": "Cash on Delivery",
+    "submit": "Place Order",
+    "success": "Order placed successfully!"
+  },
+  "tracking": {
+    "title": "Track Your Order",
+    "enter_id": "Enter Order ID",
+    "track": "Track",
+    "pending": "Pending",
+    "preparing": "Preparing",
+    "on_way": "On the Way",
+    "delivered": "Delivered"
+  },
+  "branches": {
+    "title": "Our Branches",
+    "call": "Call Now",
+    "map": "View on Map"
+  },
+  "auth": {
+    "login": "Login",
+    "register": "Register",
+    "email": "Email",
+    "password": "Password",
+    "name": "Full Name",
+    "have_account": "Already have an account?",
+    "no_account": "Don't have an account?",
+    "logout": "Logout"
+  },
+  "profile": {
+    "title": "My Profile",
+    "orders": "Order History",
+    "favorites": "Favorite Meals",
+    "no_orders": "No orders yet",
+    "no_favorites": "No favorites yet"
+  },
+  "admin": {
+    "title": "Admin Dashboard",
+    "add_meal": "Add Meal",
+    "edit_meal": "Edit Meal",
+    "delete": "Delete",
+    "orders": "Orders",
+    "meals": "Meals",
+    "branches": "Branches",
+    "offers": "Offers",
+    "users": "Users",
+    "analytics": "Analytics",
+    "update_status": "Update Status",
+    "new_order": "New Order Received!"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "currency": "$"
+  }
+}
